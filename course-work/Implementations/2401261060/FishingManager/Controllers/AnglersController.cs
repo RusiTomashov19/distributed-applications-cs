@@ -1,4 +1,5 @@
-﻿using FishingManager.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using FishingManager.Data;
 using FishingManager.Helpers;
 using FishingManager.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -68,5 +69,94 @@ public class AnglersController : Controller
 
         if (angler == null) return NotFound();
         return View(angler);
+    }
+    [Authorize(Roles = "Admin")]
+    public IActionResult Create()
+    {
+        return View(new Angler { BirthDate = DateTime.Today.AddYears(-30) });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Create([Bind("FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model)
+    {
+        ValidateAngler(model);
+        if (!ModelState.IsValid) return View(model);
+
+        _db.Anglers.Add(model);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var angler = await _db.Anglers.FindAsync(id);
+        if (angler == null) return NotFound();
+        return View(angler);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model)
+    {
+        if (id != model.Id) return NotFound();
+        ValidateAngler(model);
+        if (!ModelState.IsValid) return View(model);
+
+        var entity = await _db.Anglers.FindAsync(id);
+        if (entity == null) return NotFound();
+
+        entity.FirstName = model.FirstName;
+        entity.LastName = model.LastName;
+        entity.Email = model.Email;
+        entity.Phone = model.Phone;
+        entity.BirthDate = model.BirthDate;
+        entity.YearsOfExperience = model.YearsOfExperience;
+        entity.HasLicense = model.HasLicense;
+        entity.LicenseNumber = model.LicenseNumber;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+        var angler = await _db.Anglers.FirstOrDefaultAsync(a => a.Id == id);
+        if (angler == null) return NotFound();
+        return View(angler);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var angler = await _db.Anglers.FindAsync(id);
+        if (angler == null) return NotFound();
+
+        if (await _db.FishingTrips.AnyAsync(t => t.AnglerId == id))
+        {
+            ModelState.AddModelError("", "Риболовецът има излети и не може да бъде изтрит.");
+            return View(angler);
+        }
+
+        _db.Anglers.Remove(angler);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private void ValidateAngler(Angler model)
+    {
+        var age = DateTime.Today.Year - model.BirthDate.Year;
+        if (model.BirthDate.Date > DateTime.Today.AddYears(-age)) age--;
+
+        if (age < 10 || age > 100)
+            ModelState.AddModelError(nameof(model.BirthDate), "Възрастта трябва да е между 10 и 100 години.");
+
+        if (model.HasLicense && string.IsNullOrWhiteSpace(model.LicenseNumber))
+            ModelState.AddModelError(nameof(model.LicenseNumber), "Въведи номер на разрешителното.");
     }
 }

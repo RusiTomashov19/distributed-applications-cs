@@ -1,0 +1,13 @@
+﻿@model FishingManager.Models.FishingTrip
+@{
+    ViewData["Title"] = "Изтриване на излет";
+}
+
+<h1>Изтриване</h1>
+<h4 class="text-danger">Сигурен ли си, че искаш да изтриеш „@Model.Title" (@Model.Angler?.FirstName @Model.Angler?.LastName, @Model.WaterBody?.Name)?</h4>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

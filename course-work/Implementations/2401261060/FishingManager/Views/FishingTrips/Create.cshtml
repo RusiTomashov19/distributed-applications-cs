@@ -1,0 +1,16 @@
+﻿@model FishingManager.Models.FishingTrip
+@{
+    ViewData["Title"] = "Нов излет";
+}
+
+<h1>Нов излет</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_TripForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Запази</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

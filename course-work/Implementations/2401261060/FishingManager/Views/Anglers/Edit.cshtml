@@ -1,0 +1,17 @@
+﻿@model FishingManager.Models.Angler
+@{
+    ViewData["Title"] = "Редакция на риболовец";
+}
+
+<h1>Редакция: @Model.FirstName @Model.LastName</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_AnglerForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Запази</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,43 @@
+﻿@model FishingManager.Models.WaterBody
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Region" class="form-label"></label>
+    <input asp-for="Region" class="form-control" />
+    <span asp-validation-for="Region" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Type" class="form-label"></label>
+    <select asp-for="Type" asp-items="Html.GetEnumSelectList<FishingManager.Models.WaterBodyType>()" class="form-select"></select>
+    <span asp-validation-for="Type" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="AreaHectares" class="form-label"></label>
+    <input asp-for="AreaHectares" class="form-control" />
+    <span asp-validation-for="AreaHectares" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="MaxDepthMeters" class="form-label"></label>
+    <input asp-for="MaxDepthMeters" class="form-control" />
+    <span asp-validation-for="MaxDepthMeters" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="RequiresPermit" class="form-check-input" />
+    <label asp-for="RequiresPermit" class="form-check-label"></label>
+</div>
+<div class="mb-3">
+    <label asp-for="EstablishedOn" class="form-label"></label>
+    <input asp-for="EstablishedOn" class="form-control" />
+    <span asp-validation-for="EstablishedOn" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>

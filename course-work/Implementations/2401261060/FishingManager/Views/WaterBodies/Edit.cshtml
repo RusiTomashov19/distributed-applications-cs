@@ -1,0 +1,17 @@
+﻿@model FishingManager.Models.WaterBody
+@{
+    ViewData["Title"] = "Редакция на водоем";
+}
+
+<h1>Редакция: @Model.Name</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_WaterBodyForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Запази</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

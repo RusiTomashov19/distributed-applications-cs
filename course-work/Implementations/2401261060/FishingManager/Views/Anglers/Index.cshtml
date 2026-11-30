@@ -1,6 +1,7 @@
 ﻿@using FishingManager.Models
 @model FishingManager.Helpers.PaginatedList<Angler>
 @{
+    bool isAdmin = User.IsInRole("Admin");
     ViewData["Title"] = "Риболовци";
     bool isLoggedIn = User.Identity?.IsAuthenticated == true;
     string? search = ViewData["Search"] as string;
@@ -9,7 +10,10 @@
 }
 
 <h1>Риболовци</h1>
-
+@if (isAdmin)
+{
+    <p><a asp-action="Create" class="btn btn-success">+ Нов риболовец</a></p>
+}
 @if (isLoggedIn)
 {
     <form method="get" class="row g-2 mb-3">
@@ -84,7 +88,16 @@ else
                 <td>@item.YearsOfExperience</td>
                 <td>@(item.HasLicense ? "Да" : "Не")</td>
                 <td>@item.TotalCatchKg</td>
-                <td><a asp-action="Details" asp-route-id="@item.Id">Детайли</a></td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Детайли</a>
+                    @if (isAdmin)
+                    {
+                        <text> | </text>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Редакция</a>
+                        <text> | </text>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger">Изтриване</a>
+                    }
+                </td>
             </tr>
         }
     </tbody>

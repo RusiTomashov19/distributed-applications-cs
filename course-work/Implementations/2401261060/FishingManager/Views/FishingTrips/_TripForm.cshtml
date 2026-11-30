@@ -1,0 +1,66 @@
+﻿
+@model FishingManager.Models.FishingTrip
+@{
+    var anglers = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewData["Anglers"]!;
+    var waterBodies = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewData["WaterBodiesList"]!;
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="AnglerId" class="form-label">Риболовец</label>
+    <select asp-for="AnglerId" asp-items="anglers" class="form-select">
+        <option value="">-- избери --</option>
+    </select>
+    <span asp-validation-for="AnglerId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="WaterBodyId" class="form-label">Водоем</label>
+    <select asp-for="WaterBodyId" asp-items="waterBodies" class="form-select">
+        <option value="">-- избери --</option>
+    </select>
+    <span asp-validation-for="WaterBodyId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TripDate" class="form-label"></label>
+    <input asp-for="TripDate" class="form-control" />
+    <span asp-validation-for="TripDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DurationHours" class="form-label"></label>
+    <input asp-for="DurationHours" class="form-control" />
+    <span asp-validation-for="DurationHours" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FishSpecies" class="form-label"></label>
+    <input asp-for="FishSpecies" class="form-control" />
+    <span asp-validation-for="FishSpecies" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FishCount" class="form-label"></label>
+    <input asp-for="FishCount" class="form-control" />
+    <span asp-validation-for="FishCount" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TotalWeightKg" class="form-label"></label>
+    <input asp-for="TotalWeightKg" class="form-control" />
+    <span asp-validation-for="TotalWeightKg" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BaitUsed" class="form-label"></label>
+    <input asp-for="BaitUsed" class="form-control" />
+    <span asp-validation-for="BaitUsed" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsCatchAndRelease" class="form-check-input" />
+    <label asp-for="IsCatchAndRelease" class="form-check-label"></label>
+</div>
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>

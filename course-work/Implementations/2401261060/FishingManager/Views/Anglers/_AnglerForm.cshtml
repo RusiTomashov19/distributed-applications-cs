@@ -1,0 +1,43 @@
+﻿@model FishingManager.Models.Angler
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="FirstName" class="form-label"></label>
+    <input asp-for="FirstName" class="form-control" />
+    <span asp-validation-for="FirstName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="LastName" class="form-label"></label>
+    <input asp-for="LastName" class="form-control" />
+    <span asp-validation-for="LastName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label"></label>
+    <input asp-for="Email" class="form-control" />
+    <span asp-validation-for="Email" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Phone" class="form-label"></label>
+    <input asp-for="Phone" class="form-control" />
+    <span asp-validation-for="Phone" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BirthDate" class="form-label"></label>
+    <input asp-for="BirthDate" class="form-control" />
+    <span asp-validation-for="BirthDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="YearsOfExperience" class="form-label"></label>
+    <input asp-for="YearsOfExperience" class="form-control" />
+    <span asp-validation-for="YearsOfExperience" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="HasLicense" class="form-check-input" />
+    <label asp-for="HasLicense" class="form-check-label"></label>
+</div>
+<div class="mb-3">
+    <label asp-for="LicenseNumber" class="form-label"></label>
+    <input asp-for="LicenseNumber" class="form-control" />
+    <span asp-validation-for="LicenseNumber" class="text-danger"></span>
+</div>

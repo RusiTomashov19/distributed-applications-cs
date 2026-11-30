@@ -1,0 +1,15 @@
+﻿@model FishingManager.Models.WaterBody
+@{
+    ViewData["Title"] = "Изтриване на водоем";
+}
+
+<h1>Изтриване</h1>
+<h4 class="text-danger">Сигурен ли си, че искаш да изтриеш „@Model.Name"?</h4>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
