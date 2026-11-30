@@ -1,0 +1,31 @@
+﻿@model FishingManager.Models.Angler
+@{
+    ViewData["Title"] = Model.FirstName + " " + Model.LastName;
+}
+
+<h1>@Model.FirstName @Model.LastName</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Имейл</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Телефон</dt>
+    <dd class="col-sm-9">@Model.Phone</dd>
+    <dt class="col-sm-3">Дата на раждане</dt>
+    <dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Опит (години)</dt>
+    <dd class="col-sm-9">@Model.YearsOfExperience</dd>
+    <dt class="col-sm-3">Разрешително</dt>
+    <dd class="col-sm-9">@(Model.HasLicense ? "Да (" + Model.LicenseNumber + ")" : "Не")</dd>
+    <dt class="col-sm-3">Общ улов (кг)</dt>
+    <dd class="col-sm-9">@Model.TotalCatchKg</dd>
+</dl>
+
+<h4>Излети</h4>
+<ul>
+    @foreach (var trip in Model.FishingTrips)
+    {
+        <li>@trip.Title: @trip.WaterBody?.Name, @trip.FishSpecies, @trip.TotalWeightKg кг</li>
+    }
+</ul>
+
+<a asp-action="Index">Назад към списъка</a>

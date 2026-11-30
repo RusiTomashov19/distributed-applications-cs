@@ -1,0 +1,111 @@
+﻿@using FishingManager.Models
+@model FishingManager.Helpers.PaginatedList<FishingTrip>
+@{
+    ViewData["Title"] = "Излети";
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
+    string? search = ViewData["Search"] as string;
+    string? waterBodyId = ViewData["WaterBodyId"] as string;
+    string? sortOrder = ViewData["SortOrder"] as string;
+    var waterBodies = ViewData["WaterBodies"] as List<WaterBody> ?? new List<WaterBody>();
+}
+
+<h1>Излети</h1>
+
+@if (isLoggedIn)
+{
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Търси по заглавие или вид риба" />
+        </div>
+        <div class="col-md-4">
+            <select name="waterBodyId" class="form-select">
+                <option value="">Всички водоеми</option>
+                @foreach (var w in waterBodies)
+                {
+                    <option value="@w.Id" selected="@(waterBodyId == w.Id.ToString())">@w.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <p class="text-muted">Влез в профила си, за да търсиш, сортираш и странираш.</p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "title" ? "title_desc" : "title")" asp-route-search="@search" asp-route-waterBodyId="@waterBodyId">Заглавие</a>
+                }
+                else
+                {
+
+                    <text>Заглавие</text>
+                }
+            </th>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "date" ? "" : "date")" asp-route-search="@search" asp-route-waterBodyId="@waterBodyId">Дата</a>
+                }
+                else
+                {
+
+                    <text>Дата</text>
+                }
+            </th>
+            <th>Риболовец</th>
+            <th>Водоем</th>
+            <th>Риба</th>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "weight" ? "weight_desc" : "weight")" asp-route-search="@search" asp-route-waterBodyId="@waterBodyId">Тегло (кг)</a>
+                }
+                else
+                {
+
+                    <text>Тегло (кг)</text>
+                }
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.TripDate.ToString("dd.MM.yyyy")</td>
+                <td>@item.Angler?.FirstName @item.Angler?.LastName</td>
+                <td>@item.WaterBody?.Name</td>
+                <td>@item.FishSpecies (@item.FishCount)</td>
+                <td>@item.TotalWeightKg</td>
+                <td><a asp-action="Details" asp-route-id="@item.Id">Детайли</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isLoggedIn)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex - 1)" asp-route-search="@search" asp-route-waterBodyId="@waterBodyId" asp-route-sortOrder="@sortOrder">Назад</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Страница @Model.PageIndex от @Model.TotalPages</span></li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex + 1)" asp-route-search="@search" asp-route-waterBodyId="@waterBodyId" asp-route-sortOrder="@sortOrder">Напред</a>
+            </li>
+        </ul>
+    </nav>
+}

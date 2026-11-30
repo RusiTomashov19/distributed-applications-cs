@@ -1,0 +1,106 @@
+﻿@using FishingManager.Models
+@model FishingManager.Helpers.PaginatedList<Angler>
+@{
+    ViewData["Title"] = "Риболовци";
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
+    string? search = ViewData["Search"] as string;
+    string? hasLicense = ViewData["HasLicense"] as string;
+    string? sortOrder = ViewData["SortOrder"] as string;
+}
+
+<h1>Риболовци</h1>
+
+@if (isLoggedIn)
+{
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Търси по име или имейл" />
+        </div>
+        <div class="col-md-4">
+            <select name="hasLicense" class="form-select">
+                <option value="">Всички</option>
+                <option value="true" selected="@(hasLicense == "true")">С разрешително</option>
+                <option value="false" selected="@(hasLicense == "false")">Без разрешително</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Търси</button>
+            <a asp-action="Index" class="btn btn-secondary">Изчисти</a>
+        </div>
+    </form>
+}
+else
+{
+    <p class="text-muted">Влез в профила си, за да търсиш, сортираш и странираш.</p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "name_desc" ? "" : "name_desc")" asp-route-search="@search" asp-route-hasLicense="@hasLicense">Име</a>
+                }
+                else
+                {
+
+                    <text>Име</text>
+                }
+            </th>
+            <th>Имейл</th>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "exp" ? "exp_desc" : "exp")" asp-route-search="@search" asp-route-hasLicense="@hasLicense">Опит (г.)</a>
+                }
+                else
+                {
+
+                    <text>Опит (г.)</text>
+                }
+            </th>
+            <th>Разрешително</th>
+            <th>
+                @if (isLoggedIn)
+                {
+                    <a asp-action="Index" asp-route-sortOrder="@(sortOrder == "catch" ? "catch_desc" : "catch")" asp-route-search="@search" asp-route-hasLicense="@hasLicense">Улов (кг)</a>
+                }
+                else
+                {
+
+                    <text>Улов (кг)</text>
+                }
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FirstName @item.LastName</td>
+                <td>@item.Email</td>
+                <td>@item.YearsOfExperience</td>
+                <td>@(item.HasLicense ? "Да" : "Не")</td>
+                <td>@item.TotalCatchKg</td>
+                <td><a asp-action="Details" asp-route-id="@item.Id">Детайли</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isLoggedIn)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex - 1)" asp-route-search="@search" asp-route-hasLicense="@hasLicense" asp-route-sortOrder="@sortOrder">Назад</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Страница @Model.PageIndex от @Model.TotalPages</span></li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex + 1)" asp-route-search="@search" asp-route-hasLicense="@hasLicense" asp-route-sortOrder="@sortOrder">Напред</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,31 @@
+﻿@model FishingManager.Models.FishingTrip
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Дата</dt>
+    <dd class="col-sm-9">@Model.TripDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Риболовец</dt>
+    <dd class="col-sm-9">@Model.Angler?.FirstName @Model.Angler?.LastName</dd>
+    <dt class="col-sm-3">Водоем</dt>
+    <dd class="col-sm-9">@Model.WaterBody?.Name</dd>
+    <dt class="col-sm-3">Продължителност (ч)</dt>
+    <dd class="col-sm-9">@Model.DurationHours</dd>
+    <dt class="col-sm-3">Вид риба</dt>
+    <dd class="col-sm-9">@Model.FishSpecies</dd>
+    <dt class="col-sm-3">Брой риби</dt>
+    <dd class="col-sm-9">@Model.FishCount</dd>
+    <dt class="col-sm-3">Тегло (кг)</dt>
+    <dd class="col-sm-9">@Model.TotalWeightKg</dd>
+    <dt class="col-sm-3">Стръв</dt>
+    <dd class="col-sm-9">@Model.BaitUsed</dd>
+    <dt class="col-sm-3">Хванато и пуснато</dt>
+    <dd class="col-sm-9">@(Model.IsCatchAndRelease ? "Да" : "Не")</dd>
+    <dt class="col-sm-3">Бележки</dt>
+    <dd class="col-sm-9">@Model.Notes</dd>
+</dl>
+
+<a asp-action="Index">Назад към списъка</a>

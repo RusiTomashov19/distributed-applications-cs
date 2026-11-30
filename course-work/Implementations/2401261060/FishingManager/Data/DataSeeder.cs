@@ -16,9 +16,9 @@ public static class DataSeeder
         var w5 = new WaterBody { Name = "Черно море - Шабла", Region = "Добрич", Type = WaterBodyType.Sea, AreaHectares = 10000, MaxDepthMeters = 100, RequiresPermit = false, EstablishedOn = new DateTime(1900, 1, 1), Description = "Морски риболов от брега." };
         var w6 = new WaterBody { Name = "Язовир Студен кладенец", Region = "Кърджали", Type = WaterBodyType.Reservoir, AreaHectares = 1500, MaxDepthMeters = 70, RequiresPermit = true, EstablishedOn = new DateTime(1958, 1, 1), Description = "Красив язовир в Родопите." };
 
-        var a1 = new Angler { FirstName = "Иван", LastName = "Петров", Email = "ivan@example.com", Phone = "+359888111222", BirthDate = new DateTime(1985, 5, 12), YearsOfExperience = 15, HasLicense = true, LicenseNumber = "BG-1001", TotalCatchKg = 320.5 };
-        var a2 = new Angler { FirstName = "Георги", LastName = "Димитров", Email = "georgi@example.com", BirthDate = new DateTime(1992, 8, 3), YearsOfExperience = 6, HasLicense = true, LicenseNumber = "BG-1002", TotalCatchKg = 110 };
-        var a3 = new Angler { FirstName = "Мария", LastName = "Колева", Email = "maria@example.com", Phone = "+359877333444", BirthDate = new DateTime(1990, 2, 20), YearsOfExperience = 3, HasLicense = false, TotalCatchKg = 25.4 };
+        var a1 = new Angler { FirstName = "Иван", LastName = "Петров", Email = "ivan@example.com", Phone = "+359888111222", BirthDate = new DateTime(1985, 5, 12), YearsOfExperience = 15, HasLicense = true, LicenseNumber = "BG-1001", TotalCatchKg = 21.3 };
+        var a2 = new Angler { FirstName = "Георги", LastName = "Димитров", Email = "georgi@example.com", BirthDate = new DateTime(1992, 8, 3), YearsOfExperience = 6, HasLicense = true, LicenseNumber = "BG-1002", TotalCatchKg = 22 };
+        var a3 = new Angler { FirstName = "Мария", LastName = "Колева", Email = "maria@example.com", Phone = "+359877333444", BirthDate = new DateTime(1990, 2, 20), YearsOfExperience = 3, HasLicense = false, TotalCatchKg = 5.2 };
 
         db.WaterBodies.AddRange(w1, w2, w3, w4, w5, w6);
         db.Anglers.AddRange(a1, a2, a3);
