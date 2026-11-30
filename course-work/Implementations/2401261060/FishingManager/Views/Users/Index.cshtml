@@ -1,0 +1,45 @@
+﻿@model List<FishingManager.Controllers.UserRoleViewModel>
+@{
+    ViewData["Title"] = "Потребители и роли";
+}
+
+<h1>Потребители и роли</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Имейл</th>
+            <th>Роля</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            bool isAdmin = user.Roles.Contains("Admin");
+            <tr>
+                <td>@user.Email</td>
+                <td>@(isAdmin ? "Администратор" : "Потребител")</td>
+                <td>
+                    @if (isAdmin)
+                    {
+                        <form asp-action="RemoveAdmin" asp-route-id="@user.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-warning">Премахни админ</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="MakeAdmin" asp-route-id="@user.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Направи админ</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

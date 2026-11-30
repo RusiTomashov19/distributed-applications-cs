@@ -41,3 +41,7 @@
     <textarea asp-for="Description" class="form-control" rows="4"></textarea>
     <span asp-validation-for="Description" class="text-danger"></span>
 </div>
+<div class="mb-3">
+    <label class="form-label">Снимка (jpg, png, webp, до 2 MB)</label>
+    <input type="file" name="imageFile" accept="image/*" class="form-control" />
+</div>

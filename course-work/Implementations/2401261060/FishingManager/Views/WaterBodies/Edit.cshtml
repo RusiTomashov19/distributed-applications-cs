@@ -5,7 +5,7 @@
 
 <h1>Редакция: @Model.Name</h1>
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
     <input type="hidden" asp-for="Id" />
     <partial name="_WaterBodyForm" model="Model" />
     <button type="submit" class="btn btn-primary">Запази</button>

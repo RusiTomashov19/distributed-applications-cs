@@ -34,6 +34,7 @@ public class Angler
 
     [MaxLength(450)]
     public string? UserId { get; set; }
-
+    [MaxLength(260)]
+    public string? PhotoPath { get; set; }
     public ICollection<FishingTrip> FishingTrips { get; set; } = new List<FishingTrip>();
 }

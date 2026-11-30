@@ -4,7 +4,10 @@
 }
 
 <h1>@Model.Title</h1>
-
+@{
+    var img = string.IsNullOrEmpty(Model.PhotoPath) ? "/images/placeholder-fish.svg" : Model.PhotoPath;
+}
+<img src="@img" alt="@Model.Title" class="detail-img mb-3" />
 <dl class="row">
     <dt class="col-sm-3">Дата</dt>
     <dd class="col-sm-9">@Model.TripDate.ToString("dd.MM.yyyy")</dd>

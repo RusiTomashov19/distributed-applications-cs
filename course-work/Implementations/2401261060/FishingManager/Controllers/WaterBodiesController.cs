@@ -1,25 +1,27 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using FishingManager.Data;
+﻿using FishingManager.Data;
 using FishingManager.Helpers;
 using FishingManager.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 namespace FishingManager.Controllers;
 
 public class WaterBodiesController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public WaterBodiesController(ApplicationDbContext db)
+    public WaterBodiesController(ApplicationDbContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     public async Task<IActionResult> Index(string? search, WaterBodyType? type, string? sortOrder, int page = 1)
     {
         bool isLoggedIn = User.Identity?.IsAuthenticated == true;
 
-        //ограничават се правата за сортиране и търсене на гостите
         if (!isLoggedIn)
         {
             search = null;
@@ -71,6 +73,7 @@ public class WaterBodiesController : Controller
         if (waterBody == null) return NotFound();
         return View(waterBody);
     }
+
     [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
@@ -79,9 +82,17 @@ public class WaterBodiesController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([Bind("Name,Region,Type,AreaHectares,MaxDepthMeters,RequiresPermit,EstablishedOn,Description")] WaterBody model)
+    public async Task<IActionResult> Create(
+        [Bind("Name,Region,Type,AreaHectares,MaxDepthMeters,RequiresPermit,EstablishedOn,Description")] WaterBody model,
+        IFormFile? imageFile)
     {
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid) return View(model);
+
+        if (imageFile is { Length: > 0 })
+            model.ImagePath = await ImageHelper.SaveAsync(imageFile, _env, "waterbodies");
 
         _db.WaterBodies.Add(model);
         await _db.SaveChangesAsync();
@@ -99,9 +110,16 @@ public class WaterBodiesController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Region,Type,AreaHectares,MaxDepthMeters,RequiresPermit,EstablishedOn,Description")] WaterBody model)
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("Id,Name,Region,Type,AreaHectares,MaxDepthMeters,RequiresPermit,EstablishedOn,Description")] WaterBody model,
+        IFormFile? imageFile)
     {
         if (id != model.Id) return NotFound();
+
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid) return View(model);
 
         var entity = await _db.WaterBodies.FindAsync(id);
@@ -115,6 +133,12 @@ public class WaterBodiesController : Controller
         entity.RequiresPermit = model.RequiresPermit;
         entity.EstablishedOn = model.EstablishedOn;
         entity.Description = model.Description;
+
+        if (imageFile is { Length: > 0 })
+        {
+            ImageHelper.Delete(entity.ImagePath, _env);
+            entity.ImagePath = await ImageHelper.SaveAsync(imageFile, _env, "waterbodies");
+        }
 
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -142,6 +166,7 @@ public class WaterBodiesController : Controller
             return View(waterBody);
         }
 
+        ImageHelper.Delete(waterBody.ImagePath, _env);
         _db.WaterBodies.Remove(waterBody);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));

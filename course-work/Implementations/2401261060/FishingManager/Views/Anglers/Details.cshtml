@@ -4,7 +4,10 @@
 }
 
 <h1>@Model.FirstName @Model.LastName</h1>
-
+@{
+    var img = string.IsNullOrEmpty(Model.PhotoPath) ? "/images/placeholder-user.svg" : Model.PhotoPath;
+}
+<img src="@img" alt="@Model.FirstName" class="detail-img mb-3" style="max-width:260px;" />
 <dl class="row">
     <dt class="col-sm-3">Имейл</dt>
     <dd class="col-sm-9">@Model.Email</dd>

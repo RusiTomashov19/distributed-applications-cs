@@ -1,8 +1,45 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model FishingManager.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Начало";
+    int level = User.IsInRole("Admin") ? 2 : (User.Identity?.IsAuthenticated == true ? 1 : 0);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero text-center mb-5">
+    <h1 class="display-5 fw-bold">🎣 Система за управление на риболовни излети</h1>
+    <p class="lead mb-4">Водоеми, риболовци и улови на едно място.</p>
+    <a asp-controller="WaterBodies" asp-action="Index" class="btn btn-light btn-lg me-2">Водоеми</a>
+    <a asp-controller="FishingTrips" asp-action="Index" class="btn btn-outline-light btn-lg">Излети</a>
+    @if (level == 0)
+    {
+        <div class="mt-4">
+            <a asp-area="Identity" asp-page="/Account/Register" class="link-light me-3">Регистрация</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="link-light">Вход</a>
+        </div>
+    }
+</div>
+
+<div class="row text-center g-3 mb-5">
+    <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="stat-number">@Model.WaterBodiesCount</div>Водоема</div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="stat-number">@Model.AnglersCount</div>Риболовци</div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="stat-number">@Model.TripsCount</div>Излета</div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="stat-number">@Model.TotalKg.ToString("0.#")</div>кг улов</div></div>
+</div>
+
+<h3 class="mb-3">Последни излети</h3>
+<div class="row g-3 mb-5">
+    @foreach (var trip in Model.LatestTrips)
+    {
+        var img = string.IsNullOrEmpty(trip.PhotoPath) ? "/images/placeholder-fish.svg" : trip.PhotoPath;
+        <div class="col-md-4">
+            <div class="card trip-card h-100">
+                <img src="@img" class="card-img-top" alt="@trip.Title" />
+                <div class="card-body">
+                    <h5 class="card-title">@trip.Title</h5>
+                    <p class="card-text text-muted mb-1">@trip.WaterBody?.Name · @trip.TripDate.ToString("dd.MM.yyyy")</p>
+                    <p class="card-text">@trip.Angler?.FirstName @trip.Angler?.LastName: @trip.FishSpecies, @trip.TotalWeightKg кг</p>
+                    <a asp-controller="FishingTrips" asp-action="Details" asp-route-id="@trip.Id" class="stretched-link">Детайли</a>
+                </div>
+            </div>
+        </div>
+    }
 </div>

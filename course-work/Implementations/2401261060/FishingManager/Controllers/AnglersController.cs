@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using FishingManager.Data;
+﻿using FishingManager.Data;
 using FishingManager.Helpers;
 using FishingManager.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +10,12 @@ namespace FishingManager.Controllers;
 public class AnglersController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public AnglersController(ApplicationDbContext db)
+    public AnglersController(ApplicationDbContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     public async Task<IActionResult> Index(string? search, bool? hasLicense, string? sortOrder, int page = 1)
@@ -70,6 +72,7 @@ public class AnglersController : Controller
         if (angler == null) return NotFound();
         return View(angler);
     }
+
     [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
@@ -78,10 +81,19 @@ public class AnglersController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([Bind("FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model)
+    public async Task<IActionResult> Create(
+        [Bind("FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model,
+        IFormFile? imageFile)
     {
         ValidateAngler(model);
+
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid) return View(model);
+
+        if (imageFile is { Length: > 0 })
+            model.PhotoPath = await ImageHelper.SaveAsync(imageFile, _env, "anglers");
 
         _db.Anglers.Add(model);
         await _db.SaveChangesAsync();
@@ -99,10 +111,18 @@ public class AnglersController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model)
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("Id,FirstName,LastName,Email,Phone,BirthDate,YearsOfExperience,HasLicense,LicenseNumber")] Angler model,
+        IFormFile? imageFile)
     {
         if (id != model.Id) return NotFound();
+
         ValidateAngler(model);
+
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid) return View(model);
 
         var entity = await _db.Anglers.FindAsync(id);
@@ -116,6 +136,12 @@ public class AnglersController : Controller
         entity.YearsOfExperience = model.YearsOfExperience;
         entity.HasLicense = model.HasLicense;
         entity.LicenseNumber = model.LicenseNumber;
+
+        if (imageFile is { Length: > 0 })
+        {
+            ImageHelper.Delete(entity.PhotoPath, _env);
+            entity.PhotoPath = await ImageHelper.SaveAsync(imageFile, _env, "anglers");
+        }
 
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -143,6 +169,7 @@ public class AnglersController : Controller
             return View(angler);
         }
 
+        ImageHelper.Delete(angler.PhotoPath, _env);
         _db.Anglers.Remove(angler);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));

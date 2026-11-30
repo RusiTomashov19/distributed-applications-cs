@@ -59,6 +59,10 @@ namespace FishingManager.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("PhotoPath")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<double>("TotalCatchKg")
                         .HasColumnType("float");
 

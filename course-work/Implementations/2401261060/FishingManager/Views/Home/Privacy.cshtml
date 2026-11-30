@@ -1,6 +1,62 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Права и достъп";
+    int level = User.IsInRole("Admin") ? 2 : (User.Identity?.IsAuthenticated == true ? 1 : 0);
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<h1 class="mb-4">Нива на достъп</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card role-card h-100 @(level == 0 ? "current" : "")">
+            <div class="card-body">
+                <h5>👤 Гост @if (level == 0) {
+                    <span class="badge bg-primary">Ти си тук</span>
+                }
+            </h5>
+            <ul class="mb-0">
+                <li>Разглеждане на водоеми, риболовци и излети</li>
+                <li>Детайли за всеки запис</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="card role-card h-100 @(level == 1 ? "current" : "")">
+        <div class="card-body">
+            <h5>🎣 Потребител @if (level == 1) {
+                <span class="badge bg-primary">Ти си тук</span>
+            }
+        </h5>
+        <ul class="mb-0">
+            <li>Всичко от Гост</li>
+            <li>Търсене по 2 критерия</li>
+            <li>Сортиране и странициране</li>
+        </ul>
+    </div>
+</div>
+</div>
+<div class="col-md-4">
+    <div class="card role-card h-100 @(level == 2 ? "current" : "")">
+        <div class="card-body">
+            <h5>🛠️ Администратор @if (level == 2) {
+                <span class="badge bg-primary">Ти си тук</span>
+            }
+        </h5>
+        <ul class="mb-0">
+            <li>Всичко от Потребител</li>
+            <li>Пълен CRUD и качване на снимки</li>
+            <li>Управление на ролите на потребителите</li>
+        </ul>
+    </div>
+</div>
+</div>
+</div>
+
+@if (level == 0)
+{
+    <p class="text-muted">
+        Искаш повече права?
+        <a asp-area="Identity" asp-page="/Account/Register">Регистрирай се</a> или
+        <a asp-area="Identity" asp-page="/Account/Login">влез в профила си</a>.
+    </p>
+}

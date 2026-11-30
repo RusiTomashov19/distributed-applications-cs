@@ -5,7 +5,7 @@
 
 <h1>Редакция: @Model.Title</h1>
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
     <input type="hidden" asp-for="Id" />
     <partial name="_TripForm" model="Model" />
     <button type="submit" class="btn btn-primary">Запази</button>

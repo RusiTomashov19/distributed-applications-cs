@@ -4,7 +4,10 @@
 }
 
 <h1>@Model.Name</h1>
-
+@{
+    var img = string.IsNullOrEmpty(Model.ImagePath) ? "/images/placeholder-water.svg" : Model.ImagePath;
+}
+<img src="@img" alt="@Model.Name" class="detail-img mb-3" />
 <dl class="row">
     <dt class="col-sm-3">Регион</dt>
     <dd class="col-sm-9">@Model.Region</dd>

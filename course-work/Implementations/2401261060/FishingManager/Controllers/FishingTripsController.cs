@@ -11,10 +11,12 @@ namespace FishingManager.Controllers;
 public class FishingTripsController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public FishingTripsController(ApplicationDbContext db)
+    public FishingTripsController(ApplicationDbContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     public async Task<IActionResult> Index(string? search, int? waterBodyId, string? sortOrder, int page = 1)
@@ -76,6 +78,7 @@ public class FishingTripsController : Controller
         if (trip == null) return NotFound();
         return View(trip);
     }
+
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
@@ -85,14 +88,23 @@ public class FishingTripsController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([Bind("Title,TripDate,DurationHours,FishSpecies,FishCount,TotalWeightKg,BaitUsed,IsCatchAndRelease,Notes,AnglerId,WaterBodyId")] FishingTrip model)
+    public async Task<IActionResult> Create(
+        [Bind("Title,TripDate,DurationHours,FishSpecies,FishCount,TotalWeightKg,BaitUsed,IsCatchAndRelease,Notes,AnglerId,WaterBodyId")] FishingTrip model,
+        IFormFile? imageFile)
     {
         await ValidateTripAsync(model);
+
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid)
         {
             await LoadListsAsync(model);
             return View(model);
         }
+
+        if (imageFile is { Length: > 0 })
+            model.PhotoPath = await ImageHelper.SaveAsync(imageFile, _env, "trips");
 
         _db.FishingTrips.Add(model);
         await _db.SaveChangesAsync();
@@ -112,11 +124,18 @@ public class FishingTripsController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Title,TripDate,DurationHours,FishSpecies,FishCount,TotalWeightKg,BaitUsed,IsCatchAndRelease,Notes,AnglerId,WaterBodyId")] FishingTrip model)
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("Id,Title,TripDate,DurationHours,FishSpecies,FishCount,TotalWeightKg,BaitUsed,IsCatchAndRelease,Notes,AnglerId,WaterBodyId")] FishingTrip model,
+        IFormFile? imageFile)
     {
         if (id != model.Id) return NotFound();
 
         await ValidateTripAsync(model);
+
+        var imgError = ImageHelper.Validate(imageFile);
+        if (imgError != null) ModelState.AddModelError("", imgError);
+
         if (!ModelState.IsValid)
         {
             await LoadListsAsync(model);
@@ -139,6 +158,12 @@ public class FishingTripsController : Controller
         entity.Notes = model.Notes;
         entity.AnglerId = model.AnglerId;
         entity.WaterBodyId = model.WaterBodyId;
+
+        if (imageFile is { Length: > 0 })
+        {
+            ImageHelper.Delete(entity.PhotoPath, _env);
+            entity.PhotoPath = await ImageHelper.SaveAsync(imageFile, _env, "trips");
+        }
 
         await _db.SaveChangesAsync();
 
@@ -169,6 +194,8 @@ public class FishingTripsController : Controller
         if (trip == null) return NotFound();
 
         int anglerId = trip.AnglerId;
+
+        ImageHelper.Delete(trip.PhotoPath, _env);
         _db.FishingTrips.Remove(trip);
         await _db.SaveChangesAsync();
         await RecalculateAnglerTotalAsync(anglerId);

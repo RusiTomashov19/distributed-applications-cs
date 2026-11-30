@@ -44,6 +44,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
@@ -60,8 +61,9 @@ app.MapRazorPages()
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
     await DataSeeder.SeedAsync(db);
 }
 
